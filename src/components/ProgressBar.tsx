@@ -18,7 +18,7 @@ export function ProgressBar({
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#64748B] sm:text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[15px] text-[#64748B]">
         <span>
           第 <strong className="font-semibold text-[#164E7A]">{clamped}</strong> {unitLabel} / 共{' '}
           {total} {unitLabel}
@@ -26,7 +26,7 @@ export function ProgressBar({
         {extraRight && <span>{extraRight}</span>}
       </div>
       <div
-        className="h-1.5 w-full overflow-hidden rounded-full bg-[#E2E8F0]"
+        className="h-2 w-full overflow-hidden rounded-full bg-[#E2E8F0]"
         role="progressbar"
         aria-valuenow={percent}
         aria-valuemin={0}

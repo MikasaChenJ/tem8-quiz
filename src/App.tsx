@@ -353,25 +353,25 @@ export default function App() {
         ) : (
           <>
             {/* 顶部导航栏 */}
-            <header className="mb-5 flex min-h-[44px] items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-2">
+            <header className="mb-5 flex min-h-[46px] items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2.5">
                 {route.view !== 'home' ? (
                   <button
                     type="button"
                     onClick={handleBack}
-                    className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-semibold text-[#1F6FB2] transition-colors hover:border-[#1F6FB2] hover:bg-[#F2F7FC]"
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-[10px] border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-base font-semibold text-[#1F6FB2] transition-colors hover:border-[#1F6FB2] hover:bg-[#F2F7FC]"
                   >
                     <span aria-hidden="true">←</span>
                     <span>返回</span>
                   </button>
                 ) : (
-                  <span className="text-sm font-semibold text-[#164E7A]">
+                  <span className="text-base font-semibold text-[#164E7A]">
                     TEM-8 阅读词汇
                   </span>
                 )}
 
                 {breadcrumbText && (
-                  <span className="truncate text-sm font-medium text-[#64748B]">
+                  <span className="truncate text-[15px] font-medium text-[#64748B]">
                     {breadcrumbText}
                   </span>
                 )}
@@ -381,7 +381,7 @@ export default function App() {
                 type="button"
                 onClick={handleLock}
                 title="锁定页面并返回密码输入"
-                className="min-h-[40px] shrink-0 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-medium text-[#64748B] transition-colors hover:border-[#1F6FB2] hover:text-[#1F6FB2]"
+                className="min-h-[44px] shrink-0 rounded-[10px] border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-sm font-medium text-[#64748B] transition-colors hover:border-[#1F6FB2] hover:text-[#1F6FB2]"
               >
                 锁定
               </button>
@@ -483,13 +483,13 @@ export default function App() {
                     {activeMode === null &&
                       (savedFlashcardSession || savedQuizSession) && (
                         <section className="view-fade space-y-3 rounded-xl border border-[#1F6FB2]/40 bg-[#F2F7FC] p-4">
-                          <div className="text-sm font-bold text-[#164E7A]">
+                          <div className="text-base font-bold text-[#164E7A]">
                             检测到未完成进度，可从断点继续
                           </div>
 
                           {savedFlashcardSession && (
-                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5">
-                              <div className="text-sm text-[#1F2937]">
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-3">
+                              <div className="text-[15px] text-[#1F2937]">
                                 <span className="font-semibold text-[#164E7A]">
                                   闪卡背词
                                 </span>{' '}
@@ -504,7 +504,7 @@ export default function App() {
                                       clearFlashcardSession(activeGroup.id),
                                     )
                                   }
-                                  className="min-h-[36px] rounded-lg px-2.5 text-xs font-medium text-[#64748B] hover:text-[#B91C1C]"
+                                  className="min-h-[40px] rounded-lg px-3 text-sm font-medium text-[#64748B] hover:text-[#B91C1C]"
                                 >
                                   放弃
                                 </button>
@@ -515,7 +515,7 @@ export default function App() {
                                       `/study/${activeGroup.id}?mode=flashcard`,
                                     )
                                   }
-                                  className="min-h-[36px] rounded-lg bg-[#1F6FB2] px-3.5 text-xs font-bold text-white hover:bg-[#164E7A]"
+                                  className="min-h-[40px] rounded-lg bg-[#1F6FB2] px-4 text-sm font-bold text-white hover:bg-[#164E7A]"
                                 >
                                   继续闪卡
                                 </button>
@@ -524,8 +524,8 @@ export default function App() {
                           )}
 
                           {savedQuizSession && (
-                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5">
-                              <div className="text-sm text-[#1F2937]">
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-3">
+                              <div className="text-[15px] text-[#1F2937]">
                                 <span className="font-semibold text-[#164E7A]">
                                   四选一测验
                                 </span>{' '}
@@ -542,7 +542,7 @@ export default function App() {
                                       clearQuizSession(activeGroup.id),
                                     )
                                   }
-                                  className="min-h-[36px] rounded-lg px-2.5 text-xs font-medium text-[#64748B] hover:text-[#B91C1C]"
+                                  className="min-h-[40px] rounded-lg px-3 text-sm font-medium text-[#64748B] hover:text-[#B91C1C]"
                                 >
                                   放弃
                                 </button>
@@ -553,7 +553,7 @@ export default function App() {
                                       `/study/${activeGroup.id}?mode=quiz`,
                                     )
                                   }
-                                  className="min-h-[36px] rounded-lg bg-[#1F6FB2] px-3.5 text-xs font-bold text-white hover:bg-[#164E7A]"
+                                  className="min-h-[40px] rounded-lg bg-[#1F6FB2] px-4 text-sm font-bold text-white hover:bg-[#164E7A]"
                                 >
                                   继续测验
                                 </button>

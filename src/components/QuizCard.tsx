@@ -161,11 +161,11 @@ export function QuizCard({
 
       {/* 题干单词卡片 */}
       <div className="rounded-xl border border-[#CBD5E1] bg-white px-5 py-7 text-center">
-        <div className="word-serif break-words text-[30px] font-bold leading-snug text-[#164E7A] sm:text-[34px]">
+        <div className="word-serif break-words text-[34px] font-bold leading-snug text-[#164E7A] sm:text-[36px]">
           {currentQ.word}
         </div>
         {answered && currentQ.phonetic.trim() !== '' && (
-          <div className="mt-2 text-base text-[#64748B]">{currentQ.phonetic}</div>
+          <div className="mt-2 text-[18px] text-[#64748B]">{currentQ.phonetic}</div>
         )}
       </div>
 
@@ -202,7 +202,7 @@ export function QuizCard({
               type="button"
               disabled={answered}
               onClick={() => handleSelectOption(option)}
-              className={`flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left text-base leading-relaxed transition-colors duration-75 ${cardClass}`}
+              className={`flex min-h-[56px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-4 text-left text-[18px] leading-relaxed transition-colors duration-75 ${cardClass}`}
             >
               <span className="break-words">
                 <span className="mr-2 font-bold">
@@ -212,7 +212,7 @@ export function QuizCard({
               </span>
               {badgeText && (
                 <span
-                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${badgeClass}`}
+                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-[13px] font-bold ${badgeClass}`}
                 >
                   {badgeText}
                 </span>
@@ -226,12 +226,12 @@ export function QuizCard({
         <button
           type="button"
           onClick={handleNext}
-          className="min-h-[48px] w-full rounded-[10px] bg-[#1F6FB2] px-4 py-3 text-base font-bold text-white shadow-sm transition-colors duration-150 hover:bg-[#164E7A]"
+          className="min-h-[52px] w-full rounded-[10px] bg-[#1F6FB2] px-4 py-3 text-[17px] font-bold text-white shadow-sm transition-colors duration-150 hover:bg-[#164E7A]"
         >
           {isLast ? '查看成绩单' : '下一题'}
         </button>
       ) : (
-        <p className="text-center text-xs text-[#64748B]">
+        <p className="text-center text-sm text-[#64748B]">
           本轮进度自动保存在当前浏览器，刷新可继续
         </p>
       )}

@@ -52,7 +52,7 @@ export function PassageList({
       <div className="flex flex-wrap items-center justify-end gap-1.5">
         {inProgress && (
           <span
-            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+            className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
               isSelected
                 ? 'bg-white/25 text-white'
                 : 'bg-[#F2F7FC] text-[#1F6FB2]'
@@ -63,7 +63,7 @@ export function PassageList({
         )}
         {history && (
           <span
-            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+            className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
               isSelected
                 ? 'bg-white/25 text-white'
                 : history.lastAccuracy >= 80
@@ -81,32 +81,32 @@ export function PassageList({
   return (
     <section className="view-fade space-y-5">
       <div className="rounded-xl border border-[#CBD5E1] bg-white p-5">
-        <h1 className="text-xl font-bold text-[#164E7A]">
+        <h1 className="text-2xl font-bold text-[#164E7A]">
           {year} 年 · 共 {fullYearGroup?.totalWords ?? 0} 词
         </h1>
-        <p className="mt-1 text-sm text-[#64748B]">
+        <p className="mt-1.5 text-[15px] text-[#64748B]">
           选择单篇文章或整年合并词表进行学习
         </p>
       </div>
 
       {fullYearGroup && (
         <div>
-          <h2 className="mb-2 text-xs font-semibold tracking-wide text-[#64748B]">
+          <h2 className="mb-2 text-sm font-semibold tracking-wide text-[#64748B]">
             整年合集
           </h2>
           <button
             type="button"
             onClick={() => onSelectGroup(fullYearGroup)}
-            className={`flex min-h-[56px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left transition-colors duration-150 ${
+            className={`flex min-h-[62px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-4 text-left transition-colors duration-150 ${
               selectedGroupId === fullYearGroup.id
                 ? 'border-[#1F6FB2] bg-[#1F6FB2] text-white'
                 : 'border-[#1F6FB2] bg-[#F2F7FC] text-[#164E7A] hover:bg-[#1F6FB2] hover:text-white'
             }`}
           >
             <div>
-              <div className="text-base font-bold">整年全部篇目</div>
+              <div className="text-[18px] font-bold">整年全部篇目</div>
               <div
-                className={`mt-0.5 text-xs ${
+                className={`mt-1 text-sm ${
                   selectedGroupId === fullYearGroup.id
                     ? 'text-white/90'
                     : 'text-[#64748B]'
@@ -117,7 +117,7 @@ export function PassageList({
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">
               <span
-                className={`rounded-full px-3 py-1 text-sm font-semibold ${
+                className={`rounded-full px-3 py-1 text-[15px] font-semibold ${
                   selectedGroupId === fullYearGroup.id
                     ? 'bg-white/20 text-white'
                     : 'bg-white text-[#1F6FB2]'
@@ -136,8 +136,8 @@ export function PassageList({
 
       <div className="space-y-4">
         {groupedSections.map((section, idx) => (
-          <div key={section.title ?? `section-${idx}`} className="space-y-2">
-            <h2 className="text-xs font-semibold tracking-wide text-[#64748B]">
+          <div key={section.title ?? `section-${idx}`} className="space-y-2.5">
+            <h2 className="text-sm font-semibold tracking-wide text-[#64748B]">
               {section.title ?? '真题篇目'}
             </h2>
             <div className="space-y-2.5">
@@ -148,18 +148,18 @@ export function PassageList({
                     key={item.id}
                     type="button"
                     onClick={() => onSelectGroup(item)}
-                    className={`flex min-h-[54px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left transition-colors duration-150 ${
+                    className={`flex min-h-[60px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-4 text-left transition-colors duration-150 ${
                       isSelected
                         ? 'border-[#1F6FB2] bg-[#1F6FB2] text-white'
                         : 'border-[#CBD5E1] bg-white text-[#1F2937] hover:border-[#1F6FB2]'
                     }`}
                   >
-                    <span className="break-words text-base font-semibold">
+                    <span className="break-words text-[18px] font-semibold">
                       {item.label}
                     </span>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <span
-                        className={`rounded-full px-3 py-1 text-sm font-medium ${
+                        className={`rounded-full px-3 py-1 text-[15px] font-medium ${
                           isSelected
                             ? 'bg-white/20 text-white'
                             : 'bg-[#F8FAFC] text-[#64748B]'

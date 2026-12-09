@@ -41,8 +41,8 @@ export function PasswordGate({ onSuccess }: PasswordGateProps) {
               />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold text-[#164E7A]">专八单词小测</h1>
-          <p className="mt-2 text-sm text-[#64748B]">
+          <h1 className="text-[26px] font-bold text-[#164E7A]">专八单词小测</h1>
+          <p className="mt-2 text-base text-[#64748B]">
             2016–2026 专八真题阅读词汇 · 请输入访问密码
           </p>
         </div>
@@ -64,12 +64,12 @@ export function PasswordGate({ onSuccess }: PasswordGateProps) {
                 placeholder="请输入访问密码"
                 autoComplete="current-password"
                 autoFocus
-                className="min-h-[48px] w-full rounded-[10px] border border-[#CBD5E1] bg-white px-4 pr-16 text-base text-[#1F2937] outline-none transition-colors focus:border-[#1F6FB2] focus:ring-2 focus:ring-[#1F6FB2]/20"
+                className="min-h-[52px] w-full rounded-[10px] border border-[#CBD5E1] bg-white px-4 pr-16 text-[17px] text-[#1F2937] outline-none transition-colors focus:border-[#1F6FB2] focus:ring-2 focus:ring-[#1F6FB2]/20"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2.5 py-1.5 text-xs font-medium text-[#64748B] hover:text-[#1F6FB2]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2.5 py-1.5 text-sm font-medium text-[#64748B] hover:text-[#1F6FB2]"
               >
                 {showPassword ? '隐藏' : '显示'}
               </button>
@@ -79,7 +79,7 @@ export function PasswordGate({ onSuccess }: PasswordGateProps) {
           {error && (
             <p
               role="alert"
-              className="rounded-lg border border-[#B91C1C]/20 bg-[#FEF2F2] px-3 py-2 text-sm font-medium text-[#B91C1C]"
+              className="rounded-lg border border-[#B91C1C]/20 bg-[#FEF2F2] px-3 py-2 text-[15px] font-medium text-[#B91C1C]"
             >
               {error}
             </p>
@@ -87,13 +87,13 @@ export function PasswordGate({ onSuccess }: PasswordGateProps) {
 
           <button
             type="submit"
-            className="min-h-[48px] w-full rounded-[10px] bg-[#1F6FB2] px-4 py-3 text-base font-bold text-white shadow-sm transition-colors hover:bg-[#164E7A] active:scale-[0.99]"
+            className="min-h-[52px] w-full rounded-[10px] bg-[#1F6FB2] px-4 py-3 text-[17px] font-bold text-white shadow-sm transition-colors hover:bg-[#164E7A] active:scale-[0.99]"
           >
             进入小测
           </button>
         </form>
 
-        <p className="mt-5 text-center text-xs leading-relaxed text-[#64748B]">
+        <p className="mt-5 text-center text-sm leading-relaxed text-[#64748B]">
           验证成功后将记住当前设备浏览器，下次打开无需重复输入。
         </p>
       </div>

@@ -21,7 +21,7 @@ export function ModePicker({
   return (
     <section className="view-fade rounded-xl border border-[#CBD5E1] bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-sm font-semibold text-[#164E7A]">
+        <div className="text-base font-semibold text-[#164E7A]">
           {pathTitle} · {totalWords} 词
         </div>
 
@@ -30,7 +30,7 @@ export function ModePicker({
           role="switch"
           aria-checked={shuffleEnabled}
           onClick={onToggleShuffle}
-          className="flex min-h-[44px] items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-sm font-medium text-[#1F2937]"
+          className="flex min-h-[44px] items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-base font-medium text-[#1F2937]"
         >
           <span>打乱顺序</span>
           <span
@@ -51,7 +51,7 @@ export function ModePicker({
         <button
           type="button"
           onClick={() => onSelectMode('flashcard')}
-          className={`min-h-[48px] rounded-[10px] border px-4 py-2.5 text-base font-bold transition-colors duration-150 ${
+          className={`min-h-[52px] rounded-[10px] border px-4 py-3 text-[17px] font-bold transition-colors duration-150 ${
             activeMode === 'flashcard'
               ? 'border-[#1F6FB2] bg-[#1F6FB2] text-white shadow-sm'
               : 'border-[#1F6FB2] bg-white text-[#1F6FB2] hover:bg-[#F2F7FC]'
@@ -63,7 +63,7 @@ export function ModePicker({
         <button
           type="button"
           onClick={() => onSelectMode('quiz')}
-          className={`min-h-[48px] rounded-[10px] border px-4 py-2.5 text-base font-bold transition-colors duration-150 ${
+          className={`min-h-[52px] rounded-[10px] border px-4 py-3 text-[17px] font-bold transition-colors duration-150 ${
             activeMode === 'quiz'
               ? 'border-[#1F6FB2] bg-[#1F6FB2] text-white shadow-sm'
               : 'border-[#1F6FB2] bg-white text-[#1F6FB2] hover:bg-[#F2F7FC]'
@@ -74,7 +74,7 @@ export function ModePicker({
       </div>
 
       {!activeMode && (
-        <p className="mt-3 text-center text-sm text-[#64748B]">
+        <p className="mt-3 text-center text-[15px] text-[#64748B]">
           请选择一种学习模式立即开始；开关「打乱顺序」将在下一轮生效。
         </p>
       )}

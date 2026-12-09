@@ -96,31 +96,31 @@ export function Flashcard({
         <div className="flashcard-inner">
           {/* 正面：仅单词 */}
           <div className="flashcard-face flex flex-col items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-6 py-8 text-center shadow-md">
-            <span className="mb-3 text-xs font-medium text-[#64748B]">
+            <span className="mb-3 text-sm font-medium text-[#64748B]">
               正面 · 单词
             </span>
-            <div className="word-serif break-words text-[30px] font-bold leading-snug text-[#164E7A] sm:text-[34px]">
+            <div className="word-serif break-words text-[34px] font-bold leading-snug text-[#164E7A] sm:text-[36px]">
               {currentWord.word}
             </div>
-            <span className="mt-5 text-[13px] text-[#64748B]">
+            <span className="mt-5 text-[15px] text-[#64748B]">
               点按查看音标与释义
             </span>
           </div>
 
           {/* 背面：单词 + 音标（非空时显示） + 释义 */}
           <div className="flashcard-face flashcard-back flex flex-col items-center justify-center rounded-xl border border-[#1F6FB2] bg-white px-6 py-8 text-center shadow-md">
-            <span className="mb-2 text-xs font-medium text-[#1F6FB2]">
+            <span className="mb-2 text-sm font-medium text-[#1F6FB2]">
               背面 · 释义
             </span>
-            <div className="word-serif break-words text-2xl font-bold text-[#164E7A]">
+            <div className="word-serif break-words text-[28px] font-bold text-[#164E7A]">
               {currentWord.word}
             </div>
             {currentWord.phonetic.trim() !== '' && (
-              <div className="mt-1.5 text-[17px] text-[#64748B]">
+              <div className="mt-2 text-[19px] text-[#64748B]">
                 {currentWord.phonetic}
               </div>
             )}
-            <div className="mt-4 max-w-full break-words text-[17px] font-medium leading-relaxed text-[#1F2937]">
+            <div className="mt-4 max-w-full break-words text-[20px] font-medium leading-relaxed text-[#1F2937]">
               {currentWord.meaning}
             </div>
           </div>
@@ -132,7 +132,7 @@ export function Flashcard({
           type="button"
           onClick={goPrev}
           disabled={isFirst}
-          className={`min-h-[48px] rounded-[10px] border px-4 py-3 text-base font-bold transition-colors duration-150 ${
+          className={`min-h-[52px] rounded-[10px] border px-4 py-3 text-[17px] font-bold transition-colors duration-150 ${
             isFirst
               ? 'cursor-not-allowed border-[#CBD5E1] bg-[#F8FAFC] text-[#CBD5E1]'
               : 'border-[#1F6FB2] bg-white text-[#1F6FB2] hover:bg-[#F2F7FC]'
@@ -144,7 +144,7 @@ export function Flashcard({
         <button
           type="button"
           onClick={goNextOrFinish}
-          className="min-h-[48px] rounded-[10px] bg-[#1F6FB2] px-4 py-3 text-base font-bold text-white shadow-sm transition-colors duration-150 hover:bg-[#164E7A]"
+          className="min-h-[52px] rounded-[10px] bg-[#1F6FB2] px-4 py-3 text-[17px] font-bold text-white shadow-sm transition-colors duration-150 hover:bg-[#164E7A]"
         >
           {isLast ? '完成' : '下一张'}
         </button>

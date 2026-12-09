@@ -71,13 +71,13 @@ export function WrongBookPage({
     return (
       <section className="view-fade space-y-4">
         <div className="flex items-center justify-between rounded-xl border border-[#CBD5E1] bg-white px-4 py-3">
-          <span className="text-sm font-semibold text-[#164E7A]">
+          <span className="text-[15px] font-semibold text-[#164E7A]">
             错词本 · 闪卡复习（{flashcardWords.length} 词）
           </span>
           <button
             type="button"
             onClick={() => setViewMode('list')}
-            className="min-h-[36px] rounded-[10px] border border-[#CBD5E1] px-3 py-1 text-xs font-semibold text-[#1F6FB2] hover:border-[#1F6FB2]"
+            className="min-h-[40px] rounded-[10px] border border-[#CBD5E1] px-3 py-1.5 text-sm font-semibold text-[#1F6FB2] hover:border-[#1F6FB2]"
           >
             返回错词列表
           </button>
@@ -95,7 +95,7 @@ export function WrongBookPage({
     return (
       <section className="view-fade space-y-4">
         <div className="flex items-center justify-between rounded-xl border border-[#CBD5E1] bg-white px-4 py-3">
-          <span className="text-sm font-semibold text-[#164E7A]">
+          <span className="text-[15px] font-semibold text-[#164E7A]">
             错词本 · 专项测验（答对自动移出）
           </span>
           <button
@@ -105,7 +105,7 @@ export function WrongBookPage({
               setQuizResult(null);
               setViewMode('list');
             }}
-            className="min-h-[36px] rounded-[10px] border border-[#CBD5E1] px-3 py-1 text-xs font-semibold text-[#1F6FB2] hover:border-[#1F6FB2]"
+            className="min-h-[40px] rounded-[10px] border border-[#CBD5E1] px-3 py-1.5 text-sm font-semibold text-[#1F6FB2] hover:border-[#1F6FB2]"
           >
             返回错词列表
           </button>
@@ -146,7 +146,7 @@ export function WrongBookPage({
     <section className="view-fade space-y-5">
       <div className="rounded-xl border border-[#CBD5E1] bg-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold text-[#164E7A]">
+          <h1 className="text-2xl font-bold text-[#164E7A]">
             本地错词本 · 共 {entries.length} 词
           </h1>
           <button
@@ -154,23 +154,23 @@ export function WrongBookPage({
             role="switch"
             aria-checked={shuffleEnabled}
             onClick={() => setShuffleEnabled((prev) => !prev)}
-            className="flex min-h-[40px] items-center gap-2 rounded-[10px] px-1 text-xs font-medium text-[#1F2937]"
+            className="flex min-h-[44px] items-center gap-2 rounded-[10px] px-1 text-[15px] font-medium text-[#1F2937]"
           >
             <span>打乱顺序</span>
             <span
-              className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-150 ${
+              className={`relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors duration-150 ${
                 shuffleEnabled ? 'bg-[#1F6FB2]' : 'bg-[#CBD5E1]'
               }`}
             >
               <span
-                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform duration-150 ${
-                  shuffleEnabled ? 'translate-x-4' : 'translate-x-1'
+                className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-150 ${
+                  shuffleEnabled ? 'translate-x-5' : 'translate-x-1'
                 }`}
               />
             </span>
           </button>
         </div>
-        <p className="mt-1.5 text-sm leading-relaxed text-[#64748B]">
+        <p className="mt-2 text-[15px] leading-relaxed text-[#64748B]">
           测验答错的词会自动收录于此；在「错词专项测验」中答对会自动移出。
         </p>
 
@@ -179,14 +179,14 @@ export function WrongBookPage({
             <button
               type="button"
               onClick={startFlashcard}
-              className="min-h-[46px] rounded-[10px] border border-[#1F6FB2] bg-white px-4 py-2.5 text-sm font-bold text-[#1F6FB2] transition-colors hover:bg-[#F2F7FC]"
+              className="min-h-[50px] rounded-[10px] border border-[#1F6FB2] bg-white px-4 py-2.5 text-base font-bold text-[#1F6FB2] transition-colors hover:bg-[#F2F7FC]"
             >
               闪卡复习
             </button>
             <button
               type="button"
               onClick={startQuiz}
-              className="min-h-[46px] rounded-[10px] bg-[#1F6FB2] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#164E7A]"
+              className="min-h-[50px] rounded-[10px] bg-[#1F6FB2] px-4 py-2.5 text-base font-bold text-white shadow-sm transition-colors hover:bg-[#164E7A]"
             >
               四选一测验
             </button>
@@ -196,16 +196,16 @@ export function WrongBookPage({
 
       {entries.length === 0 ? (
         <div className="rounded-xl border border-[#CBD5E1] bg-white p-8 text-center">
-          <p className="text-base font-medium text-[#1F2937]">
+          <p className="text-lg font-medium text-[#1F2937]">
             错词本暂无词汇
           </p>
-          <p className="mt-1.5 text-sm text-[#64748B]">
+          <p className="mt-2 text-[15px] text-[#64748B]">
             完成任意一篇四选一测验后，答错的词汇会自动收录到这里。
           </p>
           <button
             type="button"
             onClick={onBackHome}
-            className="mt-5 min-h-[44px] rounded-[10px] bg-[#1F6FB2] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#164E7A]"
+            className="mt-5 min-h-[48px] rounded-[10px] bg-[#1F6FB2] px-6 py-2.5 text-base font-bold text-white hover:bg-[#164E7A]"
           >
             去刷题
           </button>
@@ -213,13 +213,13 @@ export function WrongBookPage({
       ) : (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold tracking-wide text-[#64748B]">
+            <h2 className="text-sm font-semibold tracking-wide text-[#64748B]">
               错词列表（按最近答错排序）
             </h2>
             <button
               type="button"
               onClick={onClearAll}
-              className="min-h-[36px] rounded-md px-2 text-xs font-medium text-[#64748B] hover:text-[#B91C1C]"
+              className="min-h-[40px] rounded-md px-2 text-sm font-medium text-[#64748B] hover:text-[#B91C1C]"
             >
               清空错词本
             </button>
@@ -230,23 +230,23 @@ export function WrongBookPage({
               {entries.map((item) => (
                 <li
                   key={`${item.word}-${item.meaning}`}
-                  className="flex items-start justify-between gap-3 py-3.5"
+                  className="flex items-start justify-between gap-3 py-4"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                      <span className="word-serif break-words text-lg font-bold text-[#164E7A]">
+                      <span className="word-serif break-words text-xl font-bold text-[#164E7A]">
                         {item.word}
                       </span>
                       {item.phonetic.trim() !== '' && (
-                        <span className="text-sm text-[#64748B]">
+                        <span className="text-base text-[#64748B]">
                           {item.phonetic}
                         </span>
                       )}
-                      <span className="rounded-full bg-[#FEF2F2] px-2 py-0.5 text-xs font-semibold text-[#B91C1C]">
+                      <span className="rounded-full bg-[#FEF2F2] px-2.5 py-0.5 text-[13px] font-semibold text-[#B91C1C]">
                         错 {item.wrongCount} 次
                       </span>
                     </div>
-                    <div className="mt-1 break-words text-sm leading-relaxed text-[#1F2937]">
+                    <div className="mt-1.5 break-words text-base leading-relaxed text-[#1F2937]">
                       {item.meaning}
                     </div>
                   </div>
@@ -254,7 +254,7 @@ export function WrongBookPage({
                   <button
                     type="button"
                     onClick={() => onRemoveWord(item.word, item.meaning)}
-                    className="min-h-[36px] shrink-0 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-1 text-xs font-medium text-[#64748B] hover:border-[#2E7D32] hover:text-[#2E7D32]"
+                    className="min-h-[40px] shrink-0 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-medium text-[#64748B] hover:border-[#2E7D32] hover:text-[#2E7D32]"
                   >
                     已掌握
                   </button>
