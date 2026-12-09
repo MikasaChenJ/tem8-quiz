@@ -234,11 +234,11 @@ export function WrongBookPage({
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                      <span className="word-serif break-words text-xl font-bold text-[#164E7A]">
+                      <span className="word-serif break-words text-[24px] font-extrabold text-[#164E7A]">
                         {item.word}
                       </span>
                       {item.phonetic.trim() !== '' && (
-                        <span className="text-base text-[#64748B]">
+                        <span className="text-[16px] text-[#64748B]">
                           {item.phonetic}
                         </span>
                       )}
@@ -246,7 +246,7 @@ export function WrongBookPage({
                         错 {item.wrongCount} 次
                       </span>
                     </div>
-                    <div className="mt-1.5 break-words text-base leading-relaxed text-[#1F2937]">
+                    <div className="mt-1.5 break-words text-[19px] font-medium leading-relaxed text-[#1F2937]">
                       {item.meaning}
                     </div>
                   </div>

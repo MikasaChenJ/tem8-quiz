@@ -160,12 +160,12 @@ export function QuizCard({
       />
 
       {/* 题干单词卡片 */}
-      <div className="rounded-xl border border-[#CBD5E1] bg-white px-5 py-7 text-center">
-        <div className="word-serif break-words text-[34px] font-bold leading-snug text-[#164E7A] sm:text-[36px]">
+      <div className="rounded-xl border border-[#CBD5E1] bg-white px-5 py-8 text-center sm:py-9">
+        <div className="word-serif break-words text-[42px] font-extrabold leading-tight tracking-tight text-[#164E7A] sm:text-[46px]">
           {currentQ.word}
         </div>
         {answered && currentQ.phonetic.trim() !== '' && (
-          <div className="mt-2 text-[18px] text-[#64748B]">{currentQ.phonetic}</div>
+          <div className="mt-2.5 text-[20px] text-[#64748B]">{currentQ.phonetic}</div>
         )}
       </div>
 
@@ -202,7 +202,7 @@ export function QuizCard({
               type="button"
               disabled={answered}
               onClick={() => handleSelectOption(option)}
-              className={`flex min-h-[56px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-4 text-left text-[18px] leading-relaxed transition-colors duration-75 ${cardClass}`}
+              className={`flex min-h-[62px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-4 text-left text-[20px] font-medium leading-snug transition-colors duration-75 sm:text-[21px] ${cardClass}`}
             >
               <span className="break-words">
                 <span className="mr-2 font-bold">

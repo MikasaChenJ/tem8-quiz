@@ -44,7 +44,7 @@
 .flashcard-inner {
   position: relative;
   width: 100%;
-  min-height: 270px;
+  min-height: 310px;
   transform-style: preserve-3d;
   transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
 }

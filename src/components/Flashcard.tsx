@@ -95,32 +95,32 @@ export function Flashcard({
       >
         <div className="flashcard-inner">
           {/* 正面：仅单词 */}
-          <div className="flashcard-face flex flex-col items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-6 py-8 text-center shadow-md">
-            <span className="mb-3 text-sm font-medium text-[#64748B]">
+          <div className="flashcard-face flex flex-col items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-5 py-8 text-center shadow-md">
+            <span className="mb-3 text-xs font-medium text-[#94A3B8]">
               正面 · 单词
             </span>
-            <div className="word-serif break-words text-[34px] font-bold leading-snug text-[#164E7A] sm:text-[36px]">
+            <div className="word-serif max-w-full break-words text-[42px] font-extrabold leading-tight tracking-tight text-[#164E7A] sm:text-[46px]">
               {currentWord.word}
             </div>
-            <span className="mt-5 text-[15px] text-[#64748B]">
+            <span className="mt-5 text-sm text-[#64748B]">
               点按查看音标与释义
             </span>
           </div>
 
           {/* 背面：单词 + 音标（非空时显示） + 释义 */}
-          <div className="flashcard-face flashcard-back flex flex-col items-center justify-center rounded-xl border border-[#1F6FB2] bg-white px-6 py-8 text-center shadow-md">
-            <span className="mb-2 text-sm font-medium text-[#1F6FB2]">
+          <div className="flashcard-face flashcard-back flex flex-col items-center justify-center rounded-xl border border-[#1F6FB2] bg-white px-5 py-8 text-center shadow-md">
+            <span className="mb-2 text-xs font-medium text-[#1F6FB2]">
               背面 · 释义
             </span>
-            <div className="word-serif break-words text-[28px] font-bold text-[#164E7A]">
+            <div className="word-serif max-w-full break-words text-[32px] font-extrabold leading-tight text-[#164E7A] sm:text-[36px]">
               {currentWord.word}
             </div>
             {currentWord.phonetic.trim() !== '' && (
-              <div className="mt-2 text-[19px] text-[#64748B]">
+              <div className="mt-2 text-[20px] text-[#64748B] sm:text-[22px]">
                 {currentWord.phonetic}
               </div>
             )}
-            <div className="mt-4 max-w-full break-words text-[20px] font-medium leading-relaxed text-[#1F2937]">
+            <div className="mt-4 max-w-full break-words text-[24px] font-bold leading-snug text-[#1F2937] sm:text-[26px]">
               {currentWord.meaning}
             </div>
           </div>

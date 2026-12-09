@@ -79,16 +79,16 @@ export function ScorePanel({
         ) : (
           <ul className="mt-3 divide-y divide-[#E2E8F0]">
             {result.wrongList.map((item, idx) => (
-              <li key={`${item.word}-${idx}`} className="py-3.5 first:pt-1 last:pb-1">
+              <li key={`${item.word}-${idx}`} className="py-4 first:pt-1 last:pb-1">
                 <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                  <span className="word-serif break-words text-xl font-bold text-[#B91C1C]">
+                  <span className="word-serif break-words text-[24px] font-extrabold text-[#B91C1C]">
                     {item.word}
                   </span>
                   {item.phonetic.trim() !== '' && (
-                    <span className="text-base text-[#64748B]">{item.phonetic}</span>
+                    <span className="text-[16px] text-[#64748B]">{item.phonetic}</span>
                   )}
                 </div>
-                <div className="mt-1.5 break-words text-base leading-relaxed text-[#1F2937]">
+                <div className="mt-1.5 break-words text-[19px] font-medium leading-relaxed text-[#1F2937]">
                   {item.meaning}
                 </div>
               </li>
