@@ -51,7 +51,7 @@ export function ModePicker({
         <button
           type="button"
           onClick={() => onSelectMode('flashcard')}
-          className={`min-h-[52px] rounded-[10px] border px-4 py-3 text-[17px] font-bold transition-colors duration-150 ${
+          className={`min-h-[52px] rounded-[10px] border px-4 py-3 text-[1.0625rem] font-bold transition-colors duration-150 ${
             activeMode === 'flashcard'
               ? 'border-[#1F6FB2] bg-[#1F6FB2] text-white shadow-sm'
               : 'border-[#1F6FB2] bg-white text-[#1F6FB2] hover:bg-[#F2F7FC]'
@@ -63,7 +63,7 @@ export function ModePicker({
         <button
           type="button"
           onClick={() => onSelectMode('quiz')}
-          className={`min-h-[52px] rounded-[10px] border px-4 py-3 text-[17px] font-bold transition-colors duration-150 ${
+          className={`min-h-[52px] rounded-[10px] border px-4 py-3 text-[1.0625rem] font-bold transition-colors duration-150 ${
             activeMode === 'quiz'
               ? 'border-[#1F6FB2] bg-[#1F6FB2] text-white shadow-sm'
               : 'border-[#1F6FB2] bg-white text-[#1F6FB2] hover:bg-[#F2F7FC]'
@@ -74,7 +74,7 @@ export function ModePicker({
       </div>
 
       {!activeMode && (
-        <p className="mt-3 text-center text-[15px] text-[#64748B]">
+        <p className="mt-3 text-center text-[0.9375rem] text-[#64748B]">
           请选择一种学习模式立即开始；开关「打乱顺序」将在下一轮生效。
         </p>
       )}

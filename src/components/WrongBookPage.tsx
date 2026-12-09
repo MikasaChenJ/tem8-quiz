@@ -71,7 +71,7 @@ export function WrongBookPage({
     return (
       <section className="view-fade space-y-4">
         <div className="flex items-center justify-between rounded-xl border border-[#CBD5E1] bg-white px-4 py-3">
-          <span className="text-[15px] font-semibold text-[#164E7A]">
+          <span className="text-[0.9375rem] font-semibold text-[#164E7A]">
             错词本 · 闪卡复习（{flashcardWords.length} 词）
           </span>
           <button
@@ -95,7 +95,7 @@ export function WrongBookPage({
     return (
       <section className="view-fade space-y-4">
         <div className="flex items-center justify-between rounded-xl border border-[#CBD5E1] bg-white px-4 py-3">
-          <span className="text-[15px] font-semibold text-[#164E7A]">
+          <span className="text-[0.9375rem] font-semibold text-[#164E7A]">
             错词本 · 专项测验（答对自动移出）
           </span>
           <button
@@ -154,7 +154,7 @@ export function WrongBookPage({
             role="switch"
             aria-checked={shuffleEnabled}
             onClick={() => setShuffleEnabled((prev) => !prev)}
-            className="flex min-h-[44px] items-center gap-2 rounded-[10px] px-1 text-[15px] font-medium text-[#1F2937]"
+            className="flex min-h-[44px] items-center gap-2 rounded-[10px] px-1 text-[0.9375rem] font-medium text-[#1F2937]"
           >
             <span>打乱顺序</span>
             <span
@@ -170,7 +170,7 @@ export function WrongBookPage({
             </span>
           </button>
         </div>
-        <p className="mt-2 text-[15px] leading-relaxed text-[#64748B]">
+        <p className="mt-2 text-[0.9375rem] leading-relaxed text-[#64748B]">
           测验答错的词会自动收录于此；在「错词专项测验」中答对会自动移出。
         </p>
 
@@ -199,7 +199,7 @@ export function WrongBookPage({
           <p className="text-lg font-medium text-[#1F2937]">
             错词本暂无词汇
           </p>
-          <p className="mt-2 text-[15px] text-[#64748B]">
+          <p className="mt-2 text-[0.9375rem] text-[#64748B]">
             完成任意一篇四选一测验后，答错的词汇会自动收录到这里。
           </p>
           <button
@@ -234,19 +234,19 @@ export function WrongBookPage({
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                      <span className="word-serif break-words text-[24px] font-extrabold text-[#164E7A]">
+                      <span className="word-serif word-size-list break-words font-extrabold text-[#164E7A]">
                         {item.word}
                       </span>
                       {item.phonetic.trim() !== '' && (
-                        <span className="text-[16px] text-[#64748B]">
+                        <span className="text-base text-[#64748B]">
                           {item.phonetic}
                         </span>
                       )}
-                      <span className="rounded-full bg-[#FEF2F2] px-2.5 py-0.5 text-[13px] font-semibold text-[#B91C1C]">
+                      <span className="rounded-full bg-[#FEF2F2] px-2.5 py-0.5 text-[0.8125rem] font-semibold text-[#B91C1C]">
                         错 {item.wrongCount} 次
                       </span>
                     </div>
-                    <div className="mt-1.5 break-words text-[19px] font-medium leading-relaxed text-[#1F2937]">
+                    <div className="mt-1.5 break-words text-[1.1875rem] font-medium leading-relaxed text-[#1F2937]">
                       {item.meaning}
                     </div>
                   </div>

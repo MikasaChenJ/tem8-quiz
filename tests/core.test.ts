@@ -24,6 +24,17 @@ import {
   mergeWords,
 } from '../src/lib/data';
 import { calcAccuracy, makeQuestion } from '../src/lib/quiz';
+import {
+  clampFontSettings,
+  DEFAULT_FONT_SETTINGS,
+  loadFontSettings,
+  resetFontSettings,
+  saveFontSettings,
+  UI_SCALE_MAX,
+  UI_SCALE_MIN,
+  WORD_SCALE_MAX,
+  WORD_SCALE_MIN,
+} from '../src/lib/settings';
 import { shuffle } from '../src/lib/shuffle';
 
 describe('shuffle 洗牌算法', () => {
@@ -219,5 +230,32 @@ describe('storage 本地进度与错词本持久化', () => {
     const afterClear = clearAllProgress(storage);
     expect(getWrongBookList(afterClear)).toHaveLength(0);
     expect(Object.keys(loadProgressStore(storage).groupHistory)).toHaveLength(0);
+  });
+});
+
+describe('settings 字体偏好持久化与范围限制', () => {
+  it('未设置时返回默认值，保存后能正确读取', () => {
+    const storage = createMemoryStorage();
+    expect(loadFontSettings(storage)).toEqual(DEFAULT_FONT_SETTINGS);
+
+    const saved = saveFontSettings({ wordScale: 1.3, uiScale: 1.1 }, storage);
+    expect(saved).toEqual({ wordScale: 1.3, uiScale: 1.1 });
+    expect(loadFontSettings(storage)).toEqual({ wordScale: 1.3, uiScale: 1.1 });
+  });
+
+  it('超界与异常数值会被安全夹紧，重置后恢复默认', () => {
+    const storage = createMemoryStorage();
+    expect(clampFontSettings({ wordScale: 3, uiScale: 0.1 })).toEqual({
+      wordScale: WORD_SCALE_MAX,
+      uiScale: UI_SCALE_MIN,
+    });
+    expect(clampFontSettings({ wordScale: 0.2, uiScale: 5 })).toEqual({
+      wordScale: WORD_SCALE_MIN,
+      uiScale: UI_SCALE_MAX,
+    });
+
+    saveFontSettings({ wordScale: 1.45, uiScale: 1.25 }, storage);
+    expect(resetFontSettings(storage)).toEqual(DEFAULT_FONT_SETTINGS);
+    expect(loadFontSettings(storage)).toEqual(DEFAULT_FONT_SETTINGS);
   });
 });

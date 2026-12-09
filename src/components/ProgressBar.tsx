@@ -18,7 +18,7 @@ export function ProgressBar({
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[15px] text-[#64748B]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[0.9375rem] text-[#64748B]">
         <span>
           第 <strong className="font-semibold text-[#164E7A]">{clamped}</strong> {unitLabel} / 共{' '}
           {total} {unitLabel}

@@ -6,6 +6,7 @@ import { PassageList } from './components/PassageList';
 import { PasswordGate } from './components/PasswordGate';
 import { QuizCard, type QuizResultPayload } from './components/QuizCard';
 import { ScorePanel } from './components/ScorePanel';
+import { SettingsPage } from './components/SettingsPage';
 import { WrongBookPage } from './components/WrongBookPage';
 import { YearGrid } from './components/YearGrid';
 import {
@@ -22,6 +23,13 @@ import {
   mergeWords,
 } from './lib/data';
 import { calcAccuracy, makeQuestion } from './lib/quiz';
+import {
+  applyFontSettingsToDocument,
+  loadFontSettings,
+  resetFontSettings,
+  saveFontSettings,
+  type FontSettings,
+} from './lib/settings';
 import { shuffle } from './lib/shuffle';
 import {
   addWrongWordsToBook,
@@ -50,6 +58,7 @@ type ParsedRoute =
   | { view: 'year'; year: number }
   | { view: 'study'; groupId: string; mode: StudyMode | null }
   | { view: 'wrong_book' }
+  | { view: 'settings' }
   | { view: 'not_found' };
 
 interface ConfirmDialogState {
@@ -70,6 +79,10 @@ function parseHashRoute(hash: string): ParsedRoute {
 
   if (pathPart === '/wrong-book') {
     return { view: 'wrong_book' };
+  }
+
+  if (pathPart === '/settings') {
+    return { view: 'settings' };
   }
 
   const yearMatch = pathPart.match(/^\/year\/(\d{4})$/);
@@ -109,6 +122,14 @@ export default function App() {
   const [progressStore, setProgressStore] = useState<LocalProgressStore>(() =>
     loadProgressStore(),
   );
+  const [fontSettings, setFontSettings] = useState<FontSettings>(() =>
+    loadFontSettings(),
+  );
+
+  // 将字体设置实时同步到根节点 CSS 变量与 rem 基准
+  useEffect(() => {
+    applyFontSettingsToDocument(fontSettings);
+  }, [fontSettings]);
 
   // 学习模式与打乱设置
   const [shuffleEnabled, setShuffleEnabled] = useState<boolean>(false);
@@ -321,6 +342,9 @@ export default function App() {
     if (route.view === 'wrong_book') {
       return '本地错词本';
     }
+    if (route.view === 'settings') {
+      return '字体设置';
+    }
     if (route.view === 'study' && activeGroup) {
       const modeText =
         activeMode === 'flashcard'
@@ -371,20 +395,39 @@ export default function App() {
                 )}
 
                 {breadcrumbText && (
-                  <span className="truncate text-[15px] font-medium text-[#64748B]">
+                  <span className="truncate text-[0.9375rem] font-medium text-[#64748B]">
                     {breadcrumbText}
                   </span>
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={handleLock}
-                title="锁定页面并返回密码输入"
-                className="min-h-[44px] shrink-0 rounded-[10px] border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-sm font-medium text-[#64748B] transition-colors hover:border-[#1F6FB2] hover:text-[#1F6FB2]"
-              >
-                锁定
-              </button>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (route.view === 'settings') {
+                      window.history.back();
+                      return;
+                    }
+                    runWithQuizGuard(() => navigateTo('/settings'));
+                  }}
+                  className={`min-h-[44px] shrink-0 rounded-[10px] border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                    route.view === 'settings'
+                      ? 'border-[#1F6FB2] bg-[#1F6FB2] text-white'
+                      : 'border-[#CBD5E1] bg-white text-[#1F6FB2] hover:border-[#1F6FB2] hover:bg-[#F2F7FC]'
+                  }`}
+                >
+                  设置
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLock}
+                  title="锁定页面并返回密码输入"
+                  className="min-h-[44px] shrink-0 rounded-[10px] border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-sm font-medium text-[#64748B] transition-colors hover:border-[#1F6FB2] hover:text-[#1F6FB2]"
+                >
+                  锁定
+                </button>
+              </div>
             </header>
 
             <main>
@@ -413,6 +456,14 @@ export default function App() {
                       },
                     })
                   }
+                />
+              )}
+
+              {route.view === 'settings' && (
+                <SettingsPage
+                  settings={fontSettings}
+                  onChange={(next) => setFontSettings(saveFontSettings(next))}
+                  onReset={() => setFontSettings(resetFontSettings())}
                 />
               )}
 
@@ -489,7 +540,7 @@ export default function App() {
 
                           {savedFlashcardSession && (
                             <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-3">
-                              <div className="text-[15px] text-[#1F2937]">
+                              <div className="text-[0.9375rem] text-[#1F2937]">
                                 <span className="font-semibold text-[#164E7A]">
                                   闪卡背词
                                 </span>{' '}
@@ -525,7 +576,7 @@ export default function App() {
 
                           {savedQuizSession && (
                             <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-3">
-                              <div className="text-[15px] text-[#1F2937]">
+                              <div className="text-[0.9375rem] text-[#1F2937]">
                                 <span className="font-semibold text-[#164E7A]">
                                   四选一测验
                                 </span>{' '}

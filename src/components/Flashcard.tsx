@@ -99,7 +99,7 @@ export function Flashcard({
             <span className="mb-3 text-xs font-medium text-[#94A3B8]">
               正面 · 单词
             </span>
-            <div className="word-serif max-w-full break-words text-[42px] font-extrabold leading-tight tracking-tight text-[#164E7A] sm:text-[46px]">
+            <div className="word-serif word-size-hero max-w-full break-words font-extrabold leading-tight tracking-tight text-[#164E7A]">
               {currentWord.word}
             </div>
             <span className="mt-5 text-sm text-[#64748B]">
@@ -112,15 +112,15 @@ export function Flashcard({
             <span className="mb-2 text-xs font-medium text-[#1F6FB2]">
               背面 · 释义
             </span>
-            <div className="word-serif max-w-full break-words text-[32px] font-extrabold leading-tight text-[#164E7A] sm:text-[36px]">
+            <div className="word-serif word-size-back max-w-full break-words font-extrabold leading-tight text-[#164E7A]">
               {currentWord.word}
             </div>
             {currentWord.phonetic.trim() !== '' && (
-              <div className="mt-2 text-[20px] text-[#64748B] sm:text-[22px]">
+              <div className="mt-2 text-[1.25rem] text-[#64748B] sm:text-[1.375rem]">
                 {currentWord.phonetic}
               </div>
             )}
-            <div className="mt-4 max-w-full break-words text-[24px] font-bold leading-snug text-[#1F2937] sm:text-[26px]">
+            <div className="mt-4 max-w-full break-words text-[1.5rem] font-bold leading-snug text-[#1F2937] sm:text-[1.625rem]">
               {currentWord.meaning}
             </div>
           </div>
@@ -132,7 +132,7 @@ export function Flashcard({
           type="button"
           onClick={goPrev}
           disabled={isFirst}
-          className={`min-h-[52px] rounded-[10px] border px-4 py-3 text-[17px] font-bold transition-colors duration-150 ${
+          className={`min-h-[52px] rounded-[10px] border px-4 py-3 text-[1.0625rem] font-bold transition-colors duration-150 ${
             isFirst
               ? 'cursor-not-allowed border-[#CBD5E1] bg-[#F8FAFC] text-[#CBD5E1]'
               : 'border-[#1F6FB2] bg-white text-[#1F6FB2] hover:bg-[#F2F7FC]'
@@ -144,7 +144,7 @@ export function Flashcard({
         <button
           type="button"
           onClick={goNextOrFinish}
-          className="min-h-[52px] rounded-[10px] bg-[#1F6FB2] px-4 py-3 text-[17px] font-bold text-white shadow-sm transition-colors duration-150 hover:bg-[#164E7A]"
+          className="min-h-[52px] rounded-[10px] bg-[#1F6FB2] px-4 py-3 text-[1.0625rem] font-bold text-white shadow-sm transition-colors duration-150 hover:bg-[#164E7A]"
         >
           {isLast ? '完成' : '下一张'}
         </button>

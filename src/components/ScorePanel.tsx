@@ -21,7 +21,7 @@ export function ScorePanel({
     <section className="view-fade space-y-5">
       <div className="rounded-xl border border-[#CBD5E1] bg-white px-5 py-7 text-center">
         <div className="text-base font-medium text-[#64748B]">本轮测验正确率</div>
-        <div className="mt-2 text-[54px] font-bold leading-none text-[#164E7A]">
+        <div className="mt-2 text-[3.375rem] font-bold leading-none text-[#164E7A]">
           {accuracy}%
         </div>
 
@@ -45,7 +45,7 @@ export function ScorePanel({
         <button
           type="button"
           onClick={onRestart}
-          className="min-h-[52px] w-full rounded-[10px] bg-[#1F6FB2] px-4 py-3 text-[17px] font-bold text-white shadow-sm transition-colors duration-150 hover:bg-[#164E7A]"
+          className="min-h-[52px] w-full rounded-[10px] bg-[#1F6FB2] px-4 py-3 text-[1.0625rem] font-bold text-white shadow-sm transition-colors duration-150 hover:bg-[#164E7A]"
         >
           重新开始
         </button>
@@ -81,14 +81,14 @@ export function ScorePanel({
             {result.wrongList.map((item, idx) => (
               <li key={`${item.word}-${idx}`} className="py-4 first:pt-1 last:pb-1">
                 <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                  <span className="word-serif break-words text-[24px] font-extrabold text-[#B91C1C]">
+                  <span className="word-serif word-size-list break-words font-extrabold text-[#B91C1C]">
                     {item.word}
                   </span>
                   {item.phonetic.trim() !== '' && (
-                    <span className="text-[16px] text-[#64748B]">{item.phonetic}</span>
+                    <span className="text-base text-[#64748B]">{item.phonetic}</span>
                   )}
                 </div>
-                <div className="mt-1.5 break-words text-[19px] font-medium leading-relaxed text-[#1F2937]">
+                <div className="mt-1.5 break-words text-[1.1875rem] font-medium leading-relaxed text-[#1F2937]">
                   {item.meaning}
                 </div>
               </li>

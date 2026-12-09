@@ -52,7 +52,7 @@ export function PassageList({
       <div className="flex flex-wrap items-center justify-end gap-1.5">
         {inProgress && (
           <span
-            className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
+            className={`rounded-full px-2.5 py-0.5 text-[0.8125rem] font-semibold ${
               isSelected
                 ? 'bg-white/25 text-white'
                 : 'bg-[#F2F7FC] text-[#1F6FB2]'
@@ -63,7 +63,7 @@ export function PassageList({
         )}
         {history && (
           <span
-            className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
+            className={`rounded-full px-2.5 py-0.5 text-[0.8125rem] font-semibold ${
               isSelected
                 ? 'bg-white/25 text-white'
                 : history.lastAccuracy >= 80
@@ -84,7 +84,7 @@ export function PassageList({
         <h1 className="text-2xl font-bold text-[#164E7A]">
           {year} 年 · 共 {fullYearGroup?.totalWords ?? 0} 词
         </h1>
-        <p className="mt-1.5 text-[15px] text-[#64748B]">
+        <p className="mt-1.5 text-[0.9375rem] text-[#64748B]">
           选择单篇文章或整年合并词表进行学习
         </p>
       </div>
@@ -104,7 +104,7 @@ export function PassageList({
             }`}
           >
             <div>
-              <div className="text-[18px] font-bold">整年全部篇目</div>
+              <div className="text-[1.125rem] font-bold">整年全部篇目</div>
               <div
                 className={`mt-1 text-sm ${
                   selectedGroupId === fullYearGroup.id
@@ -117,7 +117,7 @@ export function PassageList({
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">
               <span
-                className={`rounded-full px-3 py-1 text-[15px] font-semibold ${
+                className={`rounded-full px-3 py-1 text-[0.9375rem] font-semibold ${
                   selectedGroupId === fullYearGroup.id
                     ? 'bg-white/20 text-white'
                     : 'bg-white text-[#1F6FB2]'
@@ -154,12 +154,12 @@ export function PassageList({
                         : 'border-[#CBD5E1] bg-white text-[#1F2937] hover:border-[#1F6FB2]'
                     }`}
                   >
-                    <span className="break-words text-[18px] font-semibold">
+                    <span className="break-words text-[1.125rem] font-semibold">
                       {item.label}
                     </span>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <span
-                        className={`rounded-full px-3 py-1 text-[15px] font-medium ${
+                        className={`rounded-full px-3 py-1 text-[0.9375rem] font-medium ${
                           isSelected
                             ? 'bg-white/20 text-white'
                             : 'bg-[#F8FAFC] text-[#64748B]'
