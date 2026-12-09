@@ -1,0 +1,130 @@
+import type { StudyGroup } from '../lib/types';
+
+interface PassageListProps {
+  year: number;
+  groups: StudyGroup[];
+  selectedGroupId: string | null;
+  onSelectGroup: (group: StudyGroup) => void;
+}
+
+/** 界面 2：篇目选择（置顶整年 + 按卷分组的篇目列表） */
+export function PassageList({
+  year,
+  groups,
+  selectedGroupId,
+  onSelectGroup,
+}: PassageListProps) {
+  const fullYearGroup = groups.find((g) => g.isFullYear);
+  const singleGroups = groups.filter((g) => !g.isFullYear);
+
+  // 检查是否存在卷别分组（如 2021 阅读A卷 / 阅读补充卷）
+  const hasPaperGroups = singleGroups.some((g) => Boolean(g.paperGroup));
+  const groupedSections: Array<{ title: string | null; items: StudyGroup[] }> = [];
+
+  if (hasPaperGroups) {
+    const map = new Map<string, StudyGroup[]>();
+    for (const item of singleGroups) {
+      const key = item.paperGroup ?? '其他篇目';
+      const list = map.get(key) ?? [];
+      list.push(item);
+      map.set(key, list);
+    }
+    for (const [title, items] of map.entries()) {
+      groupedSections.push({ title, items });
+    }
+  } else {
+    groupedSections.push({ title: null, items: singleGroups });
+  }
+
+  return (
+    <section className="view-fade space-y-5">
+      <div className="rounded-xl border border-[#CBD5E1] bg-white p-5">
+        <h1 className="text-xl font-bold text-[#164E7A]">
+          {year} 年 · 共 {fullYearGroup?.totalWords ?? 0} 词
+        </h1>
+        <p className="mt-1 text-sm text-[#64748B]">
+          选择单篇文章或整年合并词表进行学习
+        </p>
+      </div>
+
+      {fullYearGroup && (
+        <div>
+          <h2 className="mb-2 text-xs font-semibold tracking-wide text-[#64748B]">
+            整年合集
+          </h2>
+          <button
+            type="button"
+            onClick={() => onSelectGroup(fullYearGroup)}
+            className={`flex min-h-[56px] w-full items-center justify-between rounded-xl border px-4 py-3.5 text-left transition-colors duration-150 ${
+              selectedGroupId === fullYearGroup.id
+                ? 'border-[#1F6FB2] bg-[#1F6FB2] text-white'
+                : 'border-[#1F6FB2] bg-[#F2F7FC] text-[#164E7A] hover:bg-[#1F6FB2] hover:text-white'
+            }`}
+          >
+            <div>
+              <div className="text-base font-bold">整年全部篇目</div>
+              <div
+                className={`mt-0.5 text-xs ${
+                  selectedGroupId === fullYearGroup.id
+                    ? 'text-white/90'
+                    : 'text-[#64748B]'
+                }`}
+              >
+                合并 {fullYearGroup.passages.length} 篇文章词汇
+              </div>
+            </div>
+            <span
+              className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${
+                selectedGroupId === fullYearGroup.id
+                  ? 'bg-white/20 text-white'
+                  : 'bg-white text-[#1F6FB2]'
+              }`}
+            >
+              {fullYearGroup.totalWords} 词
+            </span>
+          </button>
+        </div>
+      )}
+
+      <div className="space-y-4">
+        {groupedSections.map((section, idx) => (
+          <div key={section.title ?? `section-${idx}`} className="space-y-2">
+            <h2 className="text-xs font-semibold tracking-wide text-[#64748B]">
+              {section.title ?? '真题篇目'}
+            </h2>
+            <div className="space-y-2.5">
+              {section.items.map((item) => {
+                const isSelected = selectedGroupId === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onSelectGroup(item)}
+                    className={`flex min-h-[54px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left transition-colors duration-150 ${
+                      isSelected
+                        ? 'border-[#1F6FB2] bg-[#1F6FB2] text-white'
+                        : 'border-[#CBD5E1] bg-white text-[#1F2937] hover:border-[#1F6FB2]'
+                    }`}
+                  >
+                    <span className="break-words text-base font-semibold">
+                      {item.label}
+                    </span>
+                    <span
+                      className={`shrink-0 rounded-full px-3 py-1 text-sm font-medium ${
+                        isSelected
+                          ? 'bg-white/20 text-white'
+                          : 'bg-[#F8FAFC] text-[#64748B]'
+                      }`}
+                    >
+                      {item.totalWords} 词
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
