@@ -9,37 +9,63 @@ export interface QuizResultPayload {
   wrongList: WrongRecord[];
 }
 
+export interface QuizSessionProgressPayload {
+  index: number;
+  correct: number;
+  wrong: number;
+  wrongList: WrongRecord[];
+}
+
 interface QuizCardProps {
   questions: QuizQuestion[];
   modalOpen: boolean;
+  initialIndex?: number;
+  initialCorrect?: number;
+  initialWrong?: number;
+  initialWrongList?: WrongRecord[];
   onProgressChange: (answeredCount: number) => void;
+  onSessionProgress?: (state: QuizSessionProgressPayload) => void;
+  onAnswerCorrect?: (word: string, meaning: string) => void;
   onComplete: (result: QuizResultPayload) => void;
 }
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 
-/** 界面 5：四选一测验（即时判分、本题锁定、错词收集） */
+/** 界面 5：四选一测验（即时判分、本题锁定、错词收集、支持断点续学） */
 export function QuizCard({
   questions,
   modalOpen,
+  initialIndex = 0,
+  initialCorrect = 0,
+  initialWrong = 0,
+  initialWrongList = [],
   onProgressChange,
+  onSessionProgress,
+  onAnswerCorrect,
   onComplete,
 }: QuizCardProps) {
-  const [index, setIndex] = useState(0);
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [correctCount, setCorrectCount] = useState(0);
-  const [wrongCount, setWrongCount] = useState(0);
-  const [wrongList, setWrongList] = useState<WrongRecord[]>([]);
+  const clampIndex = (idx: number, len: number) =>
+    len <= 0 ? 0 : Math.min(Math.max(idx, 0), len - 1);
 
-  // 题目列表变化时开启全新一轮
+  const [index, setIndex] = useState(() =>
+    clampIndex(initialIndex, questions.length),
+  );
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [correctCount, setCorrectCount] = useState(initialCorrect);
+  const [wrongCount, setWrongCount] = useState(initialWrong);
+  const [wrongList, setWrongList] = useState<WrongRecord[]>(initialWrongList);
+
+  // 题目列表变化时初始化本轮或断点恢复态
   useEffect(() => {
-    setIndex(0);
+    const startIdx = clampIndex(initialIndex, questions.length);
+    setIndex(startIdx);
     setSelectedOption(null);
-    setCorrectCount(0);
-    setWrongCount(0);
-    setWrongList([]);
-    onProgressChange(0);
-  }, [questions, onProgressChange]);
+    setCorrectCount(initialCorrect);
+    setWrongCount(initialWrong);
+    setWrongList(initialWrongList);
+    onProgressChange(initialCorrect + initialWrong);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [questions]);
 
   const total = questions.length;
   const currentQ = questions[index];
@@ -50,20 +76,39 @@ export function QuizCard({
     if (answered || !currentQ) return;
     setSelectedOption(option);
 
-    if (option === currentQ.answer) {
-      setCorrectCount((prev) => prev + 1);
+    const isRight = option === currentQ.answer;
+    const nextCorrect = isRight ? correctCount + 1 : correctCount;
+    const nextWrong = isRight ? wrongCount : wrongCount + 1;
+    const nextWrongList = isRight
+      ? wrongList
+      : [
+          ...wrongList,
+          {
+            word: currentQ.word,
+            phonetic: currentQ.phonetic,
+            meaning: currentQ.answer,
+          },
+        ];
+
+    if (isRight) {
+      setCorrectCount(nextCorrect);
+      onAnswerCorrect?.(currentQ.word, currentQ.answer);
     } else {
-      setWrongCount((prev) => prev + 1);
-      setWrongList((prev) => [
-        ...prev,
-        {
-          word: currentQ.word,
-          phonetic: currentQ.phonetic,
-          meaning: currentQ.answer,
-        },
-      ]);
+      setWrongCount(nextWrong);
+      setWrongList(nextWrongList);
     }
-    onProgressChange(index + 1);
+
+    onProgressChange(nextCorrect + nextWrong);
+
+    // 非最后一题时将断点推进到下一题，避免刷新后对同一题重复计分
+    if (!isLast) {
+      onSessionProgress?.({
+        index: index + 1,
+        correct: nextCorrect,
+        wrong: nextWrong,
+        wrongList: nextWrongList,
+      });
+    }
   };
 
   const handleNext = () => {
@@ -187,7 +232,7 @@ export function QuizCard({
         </button>
       ) : (
         <p className="text-center text-xs text-[#64748B]">
-          本轮进度仅保存在当前页面，刷新后重置
+          本轮进度自动保存在当前浏览器，刷新可继续
         </p>
       )}
     </section>

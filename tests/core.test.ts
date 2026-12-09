@@ -1,4 +1,19 @@
 import { describe, expect, it } from 'vitest';
+import {
+  addWrongWordsToBook,
+  clearAllProgress,
+  clearFlashcardSession,
+  clearQuizSession,
+  getFlashcardSession,
+  getQuizSession,
+  getWrongBookList,
+  loadProgressStore,
+  recordGroupQuizResult,
+  removeWrongWordFromBook,
+  saveFlashcardSession,
+  saveQuizSession,
+  type StorageLike,
+} from '../src/lib/storage';
 import { normalizePassword, sha256Hex, verifyPassword } from '../src/lib/auth';
 import {
   getBankStats,
@@ -104,5 +119,105 @@ describe('auth 静态密码校验', () => {
     expect(sha256Hex('abc')).toBe(
       'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
     );
+  });
+});
+
+function createMemoryStorage(): StorageLike {
+  const map = new Map<string, string>();
+  return {
+    getItem: (key) => map.get(key) ?? null,
+    setItem: (key, value) => {
+      map.set(key, value);
+    },
+    removeItem: (key) => {
+      map.delete(key);
+    },
+  };
+}
+
+describe('storage 本地进度与错词本持久化', () => {
+  it('支持闪卡与测验断点的保存、读取和清除', () => {
+    const storage = createMemoryStorage();
+    const sampleWords = [
+      { n: 1, word: 'admission', meaning: '(n.) 入场许可', phonetic: '/ədˈmɪʃn/' },
+    ];
+
+    saveFlashcardSession(
+      '2016-p1',
+      { words: sampleWords, index: 3, shuffle: true },
+      storage,
+    );
+    expect(getFlashcardSession('2016-p1', storage)?.index).toBe(3);
+
+    clearFlashcardSession('2016-p1', storage);
+    expect(getFlashcardSession('2016-p1', storage)).toBeNull();
+
+    saveQuizSession(
+      '2016-p2',
+      {
+        questions: [
+          {
+            target: sampleWords[0],
+            word: 'admission',
+            phonetic: '/ədˈmɪʃn/',
+            options: ['(n.) 入场许可', 'A', 'B', 'C'],
+            answer: '(n.) 入场许可',
+          },
+        ],
+        index: 5,
+        correct: 4,
+        wrong: 1,
+        wrongList: [],
+        shuffle: false,
+      },
+      storage,
+    );
+    const quizSaved = getQuizSession('2016-p2', storage);
+    expect(quizSaved?.index).toBe(5);
+    expect(quizSaved?.correct).toBe(4);
+
+    clearQuizSession('2016-p2', storage);
+    expect(getQuizSession('2016-p2', storage)).toBeNull();
+  });
+
+  it('正确记录篇目历史最近正确率、最高正确率与作答次数', () => {
+    const storage = createMemoryStorage();
+    recordGroupQuizResult('2016-p1', 60, storage);
+    let store = recordGroupQuizResult('2016-p1', 85, storage);
+    expect(store.groupHistory['2016-p1'].lastAccuracy).toBe(85);
+    expect(store.groupHistory['2016-p1'].bestAccuracy).toBe(85);
+    expect(store.groupHistory['2016-p1'].attempts).toBe(2);
+
+    store = recordGroupQuizResult('2016-p1', 70, storage);
+    expect(store.groupHistory['2016-p1'].lastAccuracy).toBe(70);
+    expect(store.groupHistory['2016-p1'].bestAccuracy).toBe(85);
+    expect(store.groupHistory['2016-p1'].attempts).toBe(3);
+  });
+
+  it('错词本支持去重累加、单条移出与清空全部进度', () => {
+    const storage = createMemoryStorage();
+    addWrongWordsToBook(
+      [
+        { word: 'admission', phonetic: '/ədˈmɪʃn/', meaning: '(n.) 入场许可' },
+        { word: 'automobile', phonetic: '/ˈɔːtəməbiːl/', meaning: '(n.) 汽车' },
+      ],
+      storage,
+    );
+    const afterSecond = addWrongWordsToBook(
+      [{ word: 'Admission', phonetic: '/ədˈmɪʃn/', meaning: '(n.) 入场许可' }],
+      storage,
+    );
+
+    const list = getWrongBookList(afterSecond);
+    expect(list).toHaveLength(2);
+    const adm = list.find((item) => item.word.toLowerCase() === 'admission');
+    expect(adm?.wrongCount).toBe(2);
+
+    const afterRemove = removeWrongWordFromBook('admission', '(n.) 入场许可', storage);
+    expect(getWrongBookList(afterRemove)).toHaveLength(1);
+
+    const afterClear = clearAllProgress(storage);
+    expect(getWrongBookList(afterClear)).toHaveLength(0);
+    expect(Object.keys(loadProgressStore(storage).groupHistory)).toHaveLength(0);
   });
 });

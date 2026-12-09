@@ -6,6 +6,7 @@ import { PassageList } from './components/PassageList';
 import { PasswordGate } from './components/PasswordGate';
 import { QuizCard, type QuizResultPayload } from './components/QuizCard';
 import { ScorePanel } from './components/ScorePanel';
+import { WrongBookPage } from './components/WrongBookPage';
 import { YearGrid } from './components/YearGrid';
 import {
   clearUnlockedInStorage,
@@ -20,15 +21,44 @@ import {
   getYearSummaries,
   mergeWords,
 } from './lib/data';
-import { makeQuestion } from './lib/quiz';
+import { calcAccuracy, makeQuestion } from './lib/quiz';
 import { shuffle } from './lib/shuffle';
-import type { QuizQuestion, StudyMode, WordItem } from './lib/types';
+import {
+  addWrongWordsToBook,
+  clearAllProgress,
+  clearFlashcardSession,
+  clearQuizSession,
+  clearWrongBook,
+  getWrongBookList,
+  hasAnySavedProgress,
+  loadProgressStore,
+  recordGroupQuizResult,
+  removeWrongWordFromBook,
+  saveFlashcardSession,
+  saveQuizSession,
+  type LocalProgressStore,
+} from './lib/storage';
+import type {
+  QuizQuestion,
+  StudyMode,
+  WordItem,
+  WrongRecord,
+} from './lib/types';
 
 type ParsedRoute =
   | { view: 'home' }
   | { view: 'year'; year: number }
   | { view: 'study'; groupId: string; mode: StudyMode | null }
+  | { view: 'wrong_book' }
   | { view: 'not_found' };
+
+interface ConfirmDialogState {
+  title: string;
+  message: string;
+  cancelText: string;
+  confirmText: string;
+  onConfirm: () => void;
+}
 
 function parseHashRoute(hash: string): ParsedRoute {
   const cleaned = hash.replace(/^#/, '') || '/';
@@ -36,6 +66,10 @@ function parseHashRoute(hash: string): ParsedRoute {
 
   if (pathPart === '/' || pathPart === '') {
     return { view: 'home' };
+  }
+
+  if (pathPart === '/wrong-book') {
+    return { view: 'wrong_book' };
   }
 
   const yearMatch = pathPart.match(/^\/year\/(\d{4})$/);
@@ -72,16 +106,30 @@ export default function App() {
   const [route, setRoute] = useState<ParsedRoute>(() =>
     parseHashRoute(window.location.hash),
   );
+  const [progressStore, setProgressStore] = useState<LocalProgressStore>(() =>
+    loadProgressStore(),
+  );
 
   // 学习模式与打乱设置
   const [shuffleEnabled, setShuffleEnabled] = useState<boolean>(false);
   const [roundWords, setRoundWords] = useState<WordItem[]>([]);
+  const [flashcardInitialIndex, setFlashcardInitialIndex] = useState<number>(0);
+
   const [roundQuestions, setRoundQuestions] = useState<QuizQuestion[]>([]);
+  const [quizInitialState, setQuizInitialState] = useState<{
+    index: number;
+    correct: number;
+    wrong: number;
+    wrongList: WrongRecord[];
+  }>({ index: 0, correct: 0, wrong: 0, wrongList: [] });
+
   const [quizResult, setQuizResult] = useState<QuizResultPayload | null>(null);
   const [quizAnsweredCount, setQuizAnsweredCount] = useState<number>(0);
 
-  // 中途退出二次确认弹窗状态
-  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
+  // 二次确认弹窗状态
+  const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogState | null>(
+    null,
+  );
 
   // 监听浏览器前进/后退
   useEffect(() => {
@@ -102,8 +150,23 @@ export default function App() {
   const activeMode: StudyMode | null =
     route.view === 'study' ? route.mode : null;
 
-  // 生成新一轮闪卡或测验数据
-  const startRound = useCallback(
+  const wrongBookEntries = useMemo(
+    () => getWrongBookList(progressStore),
+    [progressStore],
+  );
+
+  const flashcardSessionIds = useMemo(
+    () => new Set(Object.keys(progressStore.flashcardSessions)),
+    [progressStore.flashcardSessions],
+  );
+
+  const quizSessionIds = useMemo(
+    () => new Set(Object.keys(progressStore.quizSessions)),
+    [progressStore.quizSessions],
+  );
+
+  // 开启全新一轮（覆盖该组对应模式的旧断点）
+  const startNewRound = useCallback(
     (
       groupId: string,
       mode: StudyMode,
@@ -121,11 +184,31 @@ export default function App() {
 
       if (mode === 'flashcard') {
         setRoundWords(orderedWords);
+        setFlashcardInitialIndex(0);
         setRoundQuestions([]);
+        setProgressStore(
+          saveFlashcardSession(groupId, {
+            words: orderedWords,
+            index: 0,
+            shuffle: useShuffle,
+          }),
+        );
       } else {
+        const questions = orderedWords.map((w) =>
+          makeQuestion(w, rawList, allBankWords),
+        );
         setRoundWords([]);
-        setRoundQuestions(
-          orderedWords.map((w) => makeQuestion(w, rawList, allBankWords)),
+        setRoundQuestions(questions);
+        setQuizInitialState({ index: 0, correct: 0, wrong: 0, wrongList: [] });
+        setProgressStore(
+          saveQuizSession(groupId, {
+            questions,
+            index: 0,
+            correct: 0,
+            wrong: 0,
+            wrongList: [],
+            shuffle: useShuffle,
+          }),
         );
       }
 
@@ -136,7 +219,7 @@ export default function App() {
     [allBankWords, bank],
   );
 
-  // 当通过直链或刷新进入带 mode 的 study 路由时，初始化轮次数据
+  // 通过 URL 进入带 mode 的学习页（含刷新或点击「继续上次进度」）时，优先从断点恢复
   useEffect(() => {
     if (route.view !== 'study' || !activeGroup || !route.mode) {
       setRoundWords([]);
@@ -144,34 +227,60 @@ export default function App() {
       return;
     }
 
-    const rawList = mergeWords(activeGroup.passages);
-    const orderedWords = shuffleEnabled ? shuffle(rawList) : [...rawList];
-    setQuizResult(null);
-    setQuizAnsweredCount(0);
+    const latestStore = loadProgressStore();
+    setProgressStore(latestStore);
 
     if (route.mode === 'flashcard') {
-      setRoundWords(orderedWords);
-      setRoundQuestions([]);
+      const saved = latestStore.flashcardSessions[activeGroup.id];
+      if (saved && saved.words.length > 0) {
+        setRoundWords(saved.words);
+        setFlashcardInitialIndex(saved.index);
+        setRoundQuestions([]);
+        setQuizResult(null);
+        setQuizAnsweredCount(0);
+        return;
+      }
     } else {
-      setRoundWords([]);
-      setRoundQuestions(
-        orderedWords.map((w) => makeQuestion(w, rawList, allBankWords)),
-      );
+      const saved = latestStore.quizSessions[activeGroup.id];
+      if (saved && saved.questions.length > 0) {
+        setRoundQuestions(saved.questions);
+        setQuizInitialState({
+          index: saved.index,
+          correct: saved.correct,
+          wrong: saved.wrong,
+          wrongList: saved.wrongList,
+        });
+        setRoundWords([]);
+        setQuizResult(null);
+        setQuizAnsweredCount(saved.correct + saved.wrong);
+        return;
+      }
     }
-    // 仅在进入新篇目或切换 URL mode 时自动初始化，切换打乱开关不打断当前轮次
+
+    // 无断点时按当前打乱开关创建新一轮
+    startNewRound(activeGroup.id, route.mode, shuffleEnabled, false);
+    // 仅在进入新篇目或切换 URL mode 时触发
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route.view, activeGroup?.id, activeMode]);
 
   // 判断当前是否正在作答且未结束（需二次确认）
   const isMidQuiz =
-    route.view === 'study' &&
-    activeMode === 'quiz' &&
-    quizResult === null &&
+    ((route.view === 'study' && activeMode === 'quiz' && quizResult === null) ||
+      route.view === 'wrong_book') &&
     quizAnsweredCount > 0;
 
   const runWithQuizGuard = (action: () => void) => {
     if (isMidQuiz) {
-      setPendingAction(() => action);
+      setConfirmDialog({
+        title: '暂离当前测验？',
+        message:
+          route.view === 'wrong_book'
+            ? '当前错词测验尚未完成，确定返回吗？'
+            : '当前测验进度已自动保存，确定先离开吗？',
+        cancelText: '继续答题',
+        confirmText: '暂存并离开',
+        onConfirm: action,
+      });
     } else {
       action();
     }
@@ -191,14 +300,13 @@ export default function App() {
 
   const handleBack = () => {
     runWithQuizGuard(() => {
+      setQuizAnsweredCount(0);
       if (route.view === 'study') {
         if (activeGroup) {
           navigateTo(`/year/${activeGroup.year}`);
         } else {
           navigateTo('/');
         }
-      } else if (route.view === 'year') {
-        navigateTo('/');
       } else {
         navigateTo('/');
       }
@@ -209,6 +317,9 @@ export default function App() {
   const breadcrumbText = useMemo(() => {
     if (route.view === 'year') {
       return `${route.year} 年`;
+    }
+    if (route.view === 'wrong_book') {
+      return '本地错词本';
     }
     if (route.view === 'study' && activeGroup) {
       const modeText =
@@ -228,6 +339,11 @@ export default function App() {
     if (route.view !== 'year') return [];
     return getGroupsForYear(bank, route.year);
   }, [bank, route]);
+
+  const savedFlashcardSession =
+    activeGroup ? progressStore.flashcardSessions[activeGroup.id] : undefined;
+  const savedQuizSession =
+    activeGroup ? progressStore.quizSessions[activeGroup.id] : undefined;
 
   return (
     <div className="min-h-[100dvh] bg-[#F8FAFC] text-[#1F2937]">
@@ -278,7 +394,49 @@ export default function App() {
                   totalPassages={bankStats.totalPassages}
                   totalWords={bankStats.totalWords}
                   selectedYear={null}
+                  wrongCount={wrongBookEntries.length}
+                  completedGroupCount={
+                    Object.keys(progressStore.groupHistory).length
+                  }
+                  hasAnyProgress={hasAnySavedProgress(progressStore)}
                   onSelectYear={(year) => navigateTo(`/year/${year}`)}
+                  onOpenWrongBook={() => navigateTo('/wrong-book')}
+                  onClearProgress={() =>
+                    setConfirmDialog({
+                      title: '清空本地学习记录？',
+                      message:
+                        '将清空本浏览器的断点进度、历史正确率与错词本（不影响解锁状态），确认继续吗？',
+                      cancelText: '取消',
+                      confirmText: '确认清空',
+                      onConfirm: () => {
+                        setProgressStore(clearAllProgress());
+                      },
+                    })
+                  }
+                />
+              )}
+
+              {route.view === 'wrong_book' && (
+                <WrongBookPage
+                  entries={wrongBookEntries}
+                  allBankWords={allBankWords}
+                  modalOpen={confirmDialog !== null}
+                  onRemoveWord={(word, meaning) => {
+                    setProgressStore(removeWrongWordFromBook(word, meaning));
+                  }}
+                  onClearAll={() =>
+                    setConfirmDialog({
+                      title: '清空本地错词本？',
+                      message: '清空后将移除所有已收录的错词记录，确认继续吗？',
+                      cancelText: '取消',
+                      confirmText: '确认清空',
+                      onConfirm: () => {
+                        setProgressStore(clearWrongBook());
+                      },
+                    })
+                  }
+                  onQuizProgressChange={setQuizAnsweredCount}
+                  onBackHome={() => navigateTo('/')}
                 />
               )}
 
@@ -288,6 +446,9 @@ export default function App() {
                     year={route.year}
                     groups={yearGroups}
                     selectedGroupId={null}
+                    historyMap={progressStore.groupHistory}
+                    flashcardSessionIds={flashcardSessionIds}
+                    quizSessionIds={quizSessionIds}
                     onSelectGroup={(group) => navigateTo(`/study/${group.id}`)}
                   />
                 ) : (
@@ -307,31 +468,120 @@ export default function App() {
                       shuffleEnabled={shuffleEnabled}
                       onSelectMode={(mode) => {
                         runWithQuizGuard(() => {
-                          if (activeMode === mode && quizResult === null) {
-                            // 重复点击当前模式时，直接重开一轮
-                            startRound(
-                              activeGroup.id,
-                              mode,
-                              shuffleEnabled,
-                              false,
-                            );
-                          } else {
-                            startRound(
-                              activeGroup.id,
-                              mode,
-                              shuffleEnabled,
-                              true,
-                            );
-                          }
+                          startNewRound(
+                            activeGroup.id,
+                            mode,
+                            shuffleEnabled,
+                            true,
+                          );
                         });
                       }}
                       onToggleShuffle={() => setShuffleEnabled((prev) => !prev)}
                     />
 
+                    {/* 模式选择页存在未完成断点时展示快捷恢复卡片 */}
+                    {activeMode === null &&
+                      (savedFlashcardSession || savedQuizSession) && (
+                        <section className="view-fade space-y-3 rounded-xl border border-[#1F6FB2]/40 bg-[#F2F7FC] p-4">
+                          <div className="text-sm font-bold text-[#164E7A]">
+                            检测到未完成进度，可从断点继续
+                          </div>
+
+                          {savedFlashcardSession && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5">
+                              <div className="text-sm text-[#1F2937]">
+                                <span className="font-semibold text-[#164E7A]">
+                                  闪卡背词
+                                </span>{' '}
+                                · 第 {savedFlashcardSession.index + 1} /{' '}
+                                {savedFlashcardSession.words.length} 张
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setProgressStore(
+                                      clearFlashcardSession(activeGroup.id),
+                                    )
+                                  }
+                                  className="min-h-[36px] rounded-lg px-2.5 text-xs font-medium text-[#64748B] hover:text-[#B91C1C]"
+                                >
+                                  放弃
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    navigateTo(
+                                      `/study/${activeGroup.id}?mode=flashcard`,
+                                    )
+                                  }
+                                  className="min-h-[36px] rounded-lg bg-[#1F6FB2] px-3.5 text-xs font-bold text-white hover:bg-[#164E7A]"
+                                >
+                                  继续闪卡
+                                </button>
+                              </div>
+                            </div>
+                          )}
+
+                          {savedQuizSession && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5">
+                              <div className="text-sm text-[#1F2937]">
+                                <span className="font-semibold text-[#164E7A]">
+                                  四选一测验
+                                </span>{' '}
+                                · 第 {savedQuizSession.index + 1} /{' '}
+                                {savedQuizSession.questions.length} 题（对{' '}
+                                {savedQuizSession.correct} 错{' '}
+                                {savedQuizSession.wrong}）
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setProgressStore(
+                                      clearQuizSession(activeGroup.id),
+                                    )
+                                  }
+                                  className="min-h-[36px] rounded-lg px-2.5 text-xs font-medium text-[#64748B] hover:text-[#B91C1C]"
+                                >
+                                  放弃
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    navigateTo(
+                                      `/study/${activeGroup.id}?mode=quiz`,
+                                    )
+                                  }
+                                  className="min-h-[36px] rounded-lg bg-[#1F6FB2] px-3.5 text-xs font-bold text-white hover:bg-[#164E7A]"
+                                >
+                                  继续测验
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </section>
+                      )}
+
                     {activeMode === 'flashcard' && roundWords.length > 0 && (
                       <Flashcard
                         words={roundWords}
-                        onFinish={() => navigateTo(`/study/${activeGroup.id}`)}
+                        initialIndex={flashcardInitialIndex}
+                        onIndexChange={(nextIndex) => {
+                          setProgressStore(
+                            saveFlashcardSession(activeGroup.id, {
+                              words: roundWords,
+                              index: nextIndex,
+                              shuffle: shuffleEnabled,
+                            }),
+                          );
+                        }}
+                        onFinish={() => {
+                          setProgressStore(
+                            clearFlashcardSession(activeGroup.id),
+                          );
+                          navigateTo(`/study/${activeGroup.id}`);
+                        }}
                       />
                     )}
 
@@ -353,9 +603,34 @@ export default function App() {
                         roundQuestions.length > 0 && (
                           <QuizCard
                             questions={roundQuestions}
-                            modalOpen={pendingAction !== null}
+                            modalOpen={confirmDialog !== null}
+                            initialIndex={quizInitialState.index}
+                            initialCorrect={quizInitialState.correct}
+                            initialWrong={quizInitialState.wrong}
+                            initialWrongList={quizInitialState.wrongList}
                             onProgressChange={setQuizAnsweredCount}
-                            onComplete={setQuizResult}
+                            onSessionProgress={(state) => {
+                              setProgressStore(
+                                saveQuizSession(activeGroup.id, {
+                                  questions: roundQuestions,
+                                  index: state.index,
+                                  correct: state.correct,
+                                  wrong: state.wrong,
+                                  wrongList: state.wrongList,
+                                  shuffle: shuffleEnabled,
+                                }),
+                              );
+                            }}
+                            onComplete={(res) => {
+                              clearQuizSession(activeGroup.id);
+                              recordGroupQuizResult(
+                                activeGroup.id,
+                                calcAccuracy(res.correct, res.total),
+                              );
+                              const latest = addWrongWordsToBook(res.wrongList);
+                              setProgressStore(latest);
+                              setQuizResult(res);
+                            }}
                           />
                         )
                       ))}
@@ -379,13 +654,15 @@ export default function App() {
       </div>
 
       <ConfirmModal
-        open={pendingAction !== null}
-        title="退出本轮测验？"
-        message="退出后本轮成绩不保存，确定离开当前测验吗？"
-        onCancel={() => setPendingAction(null)}
+        open={confirmDialog !== null}
+        title={confirmDialog?.title ?? ''}
+        message={confirmDialog?.message ?? ''}
+        cancelText={confirmDialog?.cancelText}
+        confirmText={confirmDialog?.confirmText}
+        onCancel={() => setConfirmDialog(null)}
         onConfirm={() => {
-          const action = pendingAction;
-          setPendingAction(null);
+          const action = confirmDialog?.onConfirm;
+          setConfirmDialog(null);
           action?.();
         }}
       />

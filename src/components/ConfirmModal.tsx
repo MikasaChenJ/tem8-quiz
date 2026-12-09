@@ -2,15 +2,19 @@ interface ConfirmModalProps {
   open: boolean;
   title: string;
   message: string;
+  cancelText?: string;
+  confirmText?: string;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-/** 测验中途退出二次确认弹窗 */
+/** 通用二次确认弹窗 */
 export function ConfirmModal({
   open,
   title,
   message,
+  cancelText = '取消',
+  confirmText = '确认',
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
@@ -35,14 +39,14 @@ export function ConfirmModal({
             onClick={onCancel}
             className="min-h-[44px] rounded-[10px] border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-bold text-[#1F2937] hover:border-[#1F6FB2]"
           >
-            继续答题
+            {cancelText}
           </button>
           <button
             type="button"
             onClick={onConfirm}
             className="min-h-[44px] rounded-[10px] bg-[#B91C1C] px-4 py-2.5 text-sm font-bold text-white hover:opacity-90"
           >
-            确认退出
+            {confirmText}
           </button>
         </div>
       </div>

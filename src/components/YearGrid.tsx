@@ -5,30 +5,72 @@ interface YearGridProps {
   totalPassages: number;
   totalWords: number;
   selectedYear: number | null;
+  wrongCount: number;
+  completedGroupCount: number;
+  hasAnyProgress: boolean;
   onSelectYear: (year: number) => void;
+  onOpenWrongBook: () => void;
+  onClearProgress: () => void;
 }
 
-/** 界面 1：首页 / 年份选择 */
+/** 界面 1：首页 / 年份选择（含本地错词本入口与学习进度概览） */
 export function YearGrid({
   years,
   totalPassages,
   totalWords,
   selectedYear,
+  wrongCount,
+  completedGroupCount,
+  hasAnyProgress,
   onSelectYear,
+  onOpenWrongBook,
+  onClearProgress,
 }: YearGridProps) {
   return (
     <section className="view-fade space-y-6">
       <header className="rounded-xl border border-[#CBD5E1] bg-white p-5 sm:p-6">
-        <h1 className="text-2xl font-bold tracking-tight text-[#164E7A]">
-          专八单词小测
-        </h1>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-2xl font-bold tracking-tight text-[#164E7A]">
+            专八单词小测
+          </h1>
+          {completedGroupCount > 0 && (
+            <span className="rounded-full bg-[#F2F7FC] px-3 py-1 text-xs font-semibold text-[#1F6FB2]">
+              已测 {completedGroupCount} 组
+            </span>
+          )}
+        </div>
         <p className="mt-2 text-sm text-[#64748B]">
           2016–2026 真题阅读词汇 · {totalPassages} 篇 · {totalWords} 词
         </p>
         <p className="mt-3 text-sm leading-relaxed text-[#1F2937]">
-          选择一个真题年份开始：支持闪卡翻转背词与四选一即时自测。
+          选择一个真题年份开始：支持闪卡翻转背词与四选一即时自测，学习进度与错词自动保存在本地浏览器。
         </p>
       </header>
+
+      {/* 本地错词本入口 */}
+      <button
+        type="button"
+        onClick={onOpenWrongBook}
+        className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-xl border border-[#CBD5E1] bg-white px-4 py-3.5 text-left transition-colors duration-150 hover:border-[#1F6FB2]"
+      >
+        <div>
+          <div className="text-base font-bold text-[#164E7A]">本地错词本</div>
+          <div className="mt-0.5 text-xs text-[#64748B]">
+            {wrongCount > 0
+              ? '针对历次答错的词汇专项闪卡与四选一巩固'
+              : '测验中答错的词汇会自动收录于此'}
+          </div>
+        </div>
+        <span
+          className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${
+            wrongCount > 0
+              ? 'bg-[#FEF2F2] text-[#B91C1C]'
+              : 'bg-[#F8FAFC] text-[#64748B]'
+          }`}
+        >
+          {wrongCount} 词
+        </span>
+      </button>
 
       <div>
         <h2 className="mb-3 text-sm font-semibold text-[#64748B]">
@@ -61,6 +103,18 @@ export function YearGrid({
           })}
         </div>
       </div>
+
+      {hasAnyProgress && (
+        <div className="pt-2 text-center">
+          <button
+            type="button"
+            onClick={onClearProgress}
+            className="min-h-[40px] rounded-[10px] px-4 py-2 text-xs font-medium text-[#64748B] transition-colors hover:text-[#B91C1C]"
+          >
+            清空本地学习记录
+          </button>
+        </div>
+      )}
     </section>
   );
 }

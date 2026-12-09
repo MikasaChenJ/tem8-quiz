@@ -1,17 +1,24 @@
+import type { GroupHistoryRecord } from '../lib/storage';
 import type { StudyGroup } from '../lib/types';
 
 interface PassageListProps {
   year: number;
   groups: StudyGroup[];
   selectedGroupId: string | null;
+  historyMap: Record<string, GroupHistoryRecord>;
+  flashcardSessionIds: Set<string>;
+  quizSessionIds: Set<string>;
   onSelectGroup: (group: StudyGroup) => void;
 }
 
-/** 界面 2：篇目选择（置顶整年 + 按卷分组的篇目列表） */
+/** 界面 2：篇目选择（置顶整年 + 按卷分组的篇目列表 + 历史成绩与进行中状态标记） */
 export function PassageList({
   year,
   groups,
   selectedGroupId,
+  historyMap,
+  flashcardSessionIds,
+  quizSessionIds,
   onSelectGroup,
 }: PassageListProps) {
   const fullYearGroup = groups.find((g) => g.isFullYear);
@@ -36,6 +43,41 @@ export function PassageList({
     groupedSections.push({ title: null, items: singleGroups });
   }
 
+  const renderStatusBadges = (groupId: string, isSelected: boolean) => {
+    const history = historyMap[groupId];
+    const inProgress =
+      flashcardSessionIds.has(groupId) || quizSessionIds.has(groupId);
+
+    return (
+      <div className="flex flex-wrap items-center justify-end gap-1.5">
+        {inProgress && (
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+              isSelected
+                ? 'bg-white/25 text-white'
+                : 'bg-[#F2F7FC] text-[#1F6FB2]'
+            }`}
+          >
+            进行中
+          </span>
+        )}
+        {history && (
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+              isSelected
+                ? 'bg-white/25 text-white'
+                : history.lastAccuracy >= 80
+                ? 'bg-[#F0FDF4] text-[#2E7D32]'
+                : 'bg-[#F2F7FC] text-[#1F6FB2]'
+            }`}
+          >
+            最近 {history.lastAccuracy}%
+          </span>
+        )}
+      </div>
+    );
+  };
+
   return (
     <section className="view-fade space-y-5">
       <div className="rounded-xl border border-[#CBD5E1] bg-white p-5">
@@ -55,7 +97,7 @@ export function PassageList({
           <button
             type="button"
             onClick={() => onSelectGroup(fullYearGroup)}
-            className={`flex min-h-[56px] w-full items-center justify-between rounded-xl border px-4 py-3.5 text-left transition-colors duration-150 ${
+            className={`flex min-h-[56px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left transition-colors duration-150 ${
               selectedGroupId === fullYearGroup.id
                 ? 'border-[#1F6FB2] bg-[#1F6FB2] text-white'
                 : 'border-[#1F6FB2] bg-[#F2F7FC] text-[#164E7A] hover:bg-[#1F6FB2] hover:text-white'
@@ -73,15 +115,21 @@ export function PassageList({
                 合并 {fullYearGroup.passages.length} 篇文章词汇
               </div>
             </div>
-            <span
-              className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${
-                selectedGroupId === fullYearGroup.id
-                  ? 'bg-white/20 text-white'
-                  : 'bg-white text-[#1F6FB2]'
-              }`}
-            >
-              {fullYearGroup.totalWords} 词
-            </span>
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              <span
+                className={`rounded-full px-3 py-1 text-sm font-semibold ${
+                  selectedGroupId === fullYearGroup.id
+                    ? 'bg-white/20 text-white'
+                    : 'bg-white text-[#1F6FB2]'
+                }`}
+              >
+                {fullYearGroup.totalWords} 词
+              </span>
+              {renderStatusBadges(
+                fullYearGroup.id,
+                selectedGroupId === fullYearGroup.id,
+              )}
+            </div>
           </button>
         </div>
       )}
@@ -109,15 +157,18 @@ export function PassageList({
                     <span className="break-words text-base font-semibold">
                       {item.label}
                     </span>
-                    <span
-                      className={`shrink-0 rounded-full px-3 py-1 text-sm font-medium ${
-                        isSelected
-                          ? 'bg-white/20 text-white'
-                          : 'bg-[#F8FAFC] text-[#64748B]'
-                      }`}
-                    >
-                      {item.totalWords} 词
-                    </span>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <span
+                        className={`rounded-full px-3 py-1 text-sm font-medium ${
+                          isSelected
+                            ? 'bg-white/20 text-white'
+                            : 'bg-[#F8FAFC] text-[#64748B]'
+                        }`}
+                      >
+                        {item.totalWords} 词
+                      </span>
+                      {renderStatusBadges(item.id, isSelected)}
+                    </div>
                   </button>
                 );
               })}

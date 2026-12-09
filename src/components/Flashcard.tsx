@@ -4,19 +4,29 @@ import { ProgressBar } from './ProgressBar';
 
 interface FlashcardProps {
   words: WordItem[];
+  initialIndex?: number;
+  onIndexChange?: (index: number) => void;
   onFinish: () => void;
 }
 
-/** 界面 4：闪卡背词（3D 翻转，翻页自动回正面） */
-export function Flashcard({ words, onFinish }: FlashcardProps) {
-  const [index, setIndex] = useState(0);
+/** 界面 4：闪卡背词（3D 翻转，翻页自动回正面，支持断点续学） */
+export function Flashcard({
+  words,
+  initialIndex = 0,
+  onIndexChange,
+  onFinish,
+}: FlashcardProps) {
+  const clampIndex = (idx: number, len: number) =>
+    len <= 0 ? 0 : Math.min(Math.max(idx, 0), len - 1);
+
+  const [index, setIndex] = useState(() => clampIndex(initialIndex, words.length));
   const [flipped, setFlipped] = useState(false);
 
-  // 词表重排/重新进入时重置进度
+  // 词表重排/恢复断点时同步初始张数
   useEffect(() => {
-    setIndex(0);
+    setIndex(clampIndex(initialIndex, words.length));
     setFlipped(false);
-  }, [words]);
+  }, [words, initialIndex]);
 
   const total = words.length;
   const currentWord = words[index];
@@ -25,8 +35,10 @@ export function Flashcard({ words, onFinish }: FlashcardProps) {
 
   const goPrev = () => {
     if (isFirst) return;
+    const nextIndex = Math.max(index - 1, 0);
     setFlipped(false);
-    setIndex((prev) => Math.max(prev - 1, 0));
+    setIndex(nextIndex);
+    onIndexChange?.(nextIndex);
   };
 
   const goNextOrFinish = () => {
@@ -34,8 +46,10 @@ export function Flashcard({ words, onFinish }: FlashcardProps) {
       onFinish();
       return;
     }
+    const nextIndex = Math.min(index + 1, total - 1);
     setFlipped(false);
-    setIndex((prev) => Math.min(prev + 1, total - 1));
+    setIndex(nextIndex);
+    onIndexChange?.(nextIndex);
   };
 
   // 桌面端快捷键：空格翻面、左右方向键切卡
